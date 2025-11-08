@@ -1,18 +1,13 @@
-import logo from './logo.svg';
-import './App.css';
 import React, { useState, useEffect } from 'react';
-import { newFunction } from './todo_app/task_1';
-
 
 function App() {
   const [todos, setTodos] = useState([]);
   const [input, setInput] = useState('');
 
-  // 起動時にlocalStorageから読むやつ
   useEffect(() => {
-    const storedTodos = localStorage.getItem('todos');
-    if (storedTodos) {
-      setTodos(JSON.parse(storedTodos));
+    const savedTodos = localStorage.getItem('todos');
+    if (savedTodos) {
+      setTodos(JSON.parse(savedTodos));
     }
   }, []);
 
@@ -20,55 +15,59 @@ function App() {
     localStorage.setItem('todos', JSON.stringify(todos));
   }, [todos]);
 
-  const handleAddTodo = () => {
+  const addTodo = () => {
     if (input.trim() === '') return;
-    const newTodo = {
-      id: Date.now(), 
-      text: input,
-      completed: false,
-    };
-    setTodos(prev => [...prev, newTodo]);
-    setInput(''); // 入力欄リセット
+    setTodos([...todos, { text: input, checked: false }]);
+    setInput('');
   };
 
-  const toggleComplete = (id) => {
-    setTodos(prev =>
-      prev.map(todo =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
-      )
-    );
+  const toggleTodo = (index) => {
+    const newTodos = [...todos];
+    newTodos[index].checked = !newTodos[index].checked;
+    setTodos(newTodos);
   };
 
-    return (
-      <div className="container">
-        <h1>TODOアプリ</h1>
-  
-        <div className="inputArea">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="やることを入力"
-            className="input"
-          />
-          <button onClick={handleAddTodo} className="addButton">追加</button>
-        </div>
-  
-        <ul className="todoList">
-          {todos.map(todo => (
-            <li key={todo.id} className="todoItem">
-              <input
-                type="checkbox"
-                checked={todo.completed}
-                onChange={() => toggleComplete(todo.id)}
-              />
-              <span className={todo.completed ? 'completed' : ''}>
-                {todo.text}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
+  const deleteTodo = (index) => {
+    const newTodos = todos.filter((_, i) => i !== index);
+    setTodos(newTodos);
+  };
+
+  return (
+    <div style={{ padding: 20, fontFamily: 'sans-serif' }}>
+      <h1>TODOアプリ</h1>
+      <input
+        type="text"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="新しいTODOを入力"
+      />
+      <button onClick={addTodo}>追加</button>
+
+      <ul>
+        {todos.map((todo, index) => (
+          <li
+            key={index}
+            style={{
+              cursor: 'pointer',
+              textDecoration: todo.checked ? 'line-through' : 'none',
+              color: todo.checked ? 'gray' : 'black',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '5px',
+            }}
+          >
+            <span onClick={() => toggleTodo(index)} style={{ flex: 1 }}>
+              {todo.text}
+            </span>
+            <button onClick={() => deleteTodo(index)} style={{ marginLeft: 10 }}>
+              削除
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default App;
