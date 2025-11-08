@@ -3,7 +3,9 @@ import React, { useState, useEffect } from 'react';
 function App() {
   const [todos, setTodos] = useState([]);
   const [input, setInput] = useState('');
-  const [sortByChecked, setSortByChecked] = useState(false); // 並び替えON/OFF状態
+  const [date, setDate] = useState('');
+  const [sortByChecked, setSortByChecked] = useState(false);
+  const [sortByDate, setSortByDate] = useState(false);
 
   useEffect(() => {
     const savedTodos = localStorage.getItem('todos');
@@ -18,8 +20,9 @@ function App() {
 
   const addTodo = () => {
     if (input.trim() === '') return;
-    setTodos([...todos, { text: input, checked: false }]);
+    setTodos([...todos, { text: input, checked: false, date }]);
     setInput('');
+    setDate('');
   };
 
   const toggleTodo = (index) => {
@@ -34,9 +37,18 @@ function App() {
   };
 
   const sortedTodos = () => {
-    if (!sortByChecked) return todos;
-    // チェックがfalseなものが先に来るように並べ替え
-    return [...todos].sort((a, b) => a.checked - b.checked);
+    let result = [...todos];
+    if (sortByChecked) {
+      result = result.sort((a, b) => a.checked - b.checked);
+    }
+    if (sortByDate) {
+      result = result.sort((a, b) => {
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return new Date(a.date) - new Date(b.date);
+      });
+    }
+    return result;
   };
 
   return (
@@ -48,12 +60,26 @@ function App() {
         onChange={(e) => setInput(e.target.value)}
         placeholder="新しいTODOを入力"
       />
+      <input
+        type="date"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+        style={{ marginLeft: 10 }}
+      />
       <button onClick={addTodo}>追加</button>
-      <button onClick={() => setSortByChecked(!sortByChecked)} style={{ marginLeft: 10 }}>
-        並び替え: {sortByChecked ? 'ON' : 'OFF'}
-      </button>
+      <div style={{ marginTop: 10 }}>
+        <button onClick={() => setSortByChecked(!sortByChecked)}>
+          チェック並び替え: {sortByChecked ? 'ON' : 'OFF'}
+        </button>
+        <button
+          onClick={() => setSortByDate(!sortByDate)}
+          style={{ marginLeft: 10 }}
+        >
+          日付並び替え: {sortByDate ? 'ON' : 'OFF'}
+        </button>
+      </div>
 
-      <ul>
+      <ul style={{ marginTop: 20 }}>
         {sortedTodos().map((todo, index) => (
           <li
             key={index}
@@ -68,7 +94,7 @@ function App() {
             }}
           >
             <span onClick={() => toggleTodo(index)} style={{ flex: 1 }}>
-              {todo.text}
+              {todo.text}（{todo.date || '日付なし'}）
             </span>
             <button onClick={() => deleteTodo(index)} style={{ marginLeft: 10 }}>
               削除
