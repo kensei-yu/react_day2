@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 function App() {
   const [todos, setTodos] = useState([]);
   const [input, setInput] = useState('');
+  const [sortByChecked, setSortByChecked] = useState(false); // 並び替えON/OFF状態
 
   useEffect(() => {
     const savedTodos = localStorage.getItem('todos');
@@ -32,6 +33,12 @@ function App() {
     setTodos(newTodos);
   };
 
+  const sortedTodos = () => {
+    if (!sortByChecked) return todos;
+    // チェックがfalseなものが先に来るように並べ替え
+    return [...todos].sort((a, b) => a.checked - b.checked);
+  };
+
   return (
     <div style={{ padding: 20, fontFamily: 'sans-serif' }}>
       <h1>TODOアプリ</h1>
@@ -42,9 +49,12 @@ function App() {
         placeholder="新しいTODOを入力"
       />
       <button onClick={addTodo}>追加</button>
+      <button onClick={() => setSortByChecked(!sortByChecked)} style={{ marginLeft: 10 }}>
+        並び替え: {sortByChecked ? 'ON' : 'OFF'}
+      </button>
 
       <ul>
-        {todos.map((todo, index) => (
+        {sortedTodos().map((todo, index) => (
           <li
             key={index}
             style={{
